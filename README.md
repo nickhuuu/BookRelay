@@ -7,10 +7,10 @@
 <p align="center"><strong>校园图书借阅与馆藏管理</strong></p>
 
 <p align="center">
+  <img alt="C#" src="https://img.shields.io/badge/C%23-B52DC8?style=for-the-badge">
   <img alt="ASP.NET Core 8" src="https://img.shields.io/badge/ASP.NET%20Core%208-7C3AED?style=for-the-badge&amp;logo=dotnet&amp;logoColor=white">
-  <img alt="Vue 3" src="https://img.shields.io/badge/Vue%203-00866A?style=for-the-badge&amp;logo=vuedotjs&amp;logoColor=white">
+  <img alt="EF Core" src="https://img.shields.io/badge/EF%20Core-00866A?style=for-the-badge">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-0874D7?style=for-the-badge&amp;logo=typescript&amp;logoColor=white">
-  <img alt="Vuetify 3" src="https://img.shields.io/badge/Vuetify%203-CE247E?style=for-the-badge&amp;logo=vuetify&amp;logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-CA4D00?style=for-the-badge&amp;logo=sqlite&amp;logoColor=white">
   <img alt="Swagger UI" src="https://img.shields.io/badge/Swagger%20UI-C4EF5A?style=for-the-badge&amp;logo=swagger&amp;logoColor=26330E">
 </p>
@@ -19,15 +19,15 @@
   <a href="#overview">架构总览</a> · <a href="#features">功能</a> · <a href="#highlights">亮点</a> · <a href="#architecture">代码设计</a> · <a href="#screenshots">系统演示</a> · <a href="#quick-start">本地运行</a> · <a href="#api">API</a>
 </p>
 
-BookRelay 把馆藏检索、借还记录和图书馆管理做在一个 Web 应用里。读者可以从检索结果发起借阅，在个人中心追踪借阅状态，并为馆藏推荐新书。管理端负责图书入库、库存维护、借阅规则、荐购处理和馆内流通统计。
+BookRelay 是用 C# 和 ASP.NET Core 8 构建的校园图书借阅与馆藏管理系统。读者可以从检索结果发起借阅，在个人中心追踪借阅状态，并为馆藏推荐新书。管理端负责图书入库、库存维护、借阅规则、荐购处理和馆内流通统计。
 
 <a name="overview"></a>
 
 ## 🗺️ 系统架构总览
 
-[打开交互版架构图](https://nickhuuu.github.io/book-relay/architecture.html)，可逐项查看前端、接口、业务模块和数据存储的职责。
+[打开交互版架构图](https://nickhuuu.github.io/BookRelay/architecture.html)，可逐项查看前端、接口、业务模块和数据存储的职责。
 
-[![BookRelay 系统架构总览，展示 Vue 前端、Axios 与 JWT、馆藏借阅和管理模块，以及 SQLite 业务库与日志库](docs/images/architecture-overview.png)](https://nickhuuu.github.io/book-relay/architecture.html)
+[![BookRelay 系统架构总览，展示 Vue 前端、Axios 与 JWT、馆藏借阅和管理模块，以及 SQLite 业务库与日志库](docs/images/architecture-overview.png)](https://nickhuuu.github.io/BookRelay/architecture.html)
 
 <a name="features"></a>
 
@@ -142,8 +142,8 @@ Vue 3 和 Vuetify 负责读者端与管理端的界面，Axios 将页面操作�
 ### 1. 初始化并启动 API
 
 ```powershell
-git clone https://github.com/nickhuuu/book-relay.git
-cd book-relay/OnlineLibrary
+git clone https://github.com/nickhuuu/BookRelay.git
+cd BookRelay/OnlineLibrary
 
 # 首次安装。已有 8.x 版 dotnet-ef 可跳过这一行
 dotnet tool install --global dotnet-ef --version "8.0.*"
