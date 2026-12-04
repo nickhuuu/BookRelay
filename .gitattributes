@@ -1,2 +1,2 @@
 # Feature the C# backend in the repository language summary.
-*.vue -linguist-detectable
+*.vue linguist-detectable=false
