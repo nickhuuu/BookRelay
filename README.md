@@ -16,10 +16,18 @@
 </p>
 
 <p align="center">
-  <a href="#features">功能</a> · <a href="#highlights">亮点</a> · <a href="#screenshots">界面</a> · <a href="#architecture">代码设计</a> · <a href="#quick-start">本地运行</a> · <a href="#api">API</a>
+  <a href="#overview">架构总览</a> · <a href="#features">功能</a> · <a href="#highlights">亮点</a> · <a href="#architecture">代码设计</a> · <a href="#screenshots">系统演示</a> · <a href="#quick-start">本地运行</a> · <a href="#api">API</a>
 </p>
 
 BookRelay 把馆藏检索、借还记录和图书馆管理做在一个 Web 应用里。读者可以从检索结果发起借阅，在个人中心追踪借阅状态，并为馆藏推荐新书。管理端负责图书入库、库存维护、借阅规则、荐购处理和馆内流通统计。
+
+<a name="overview"></a>
+
+## 🗺️ 系统架构总览
+
+[打开交互版架构图](https://nickhuuu.github.io/book-relay/architecture.html)，可逐项查看前端、接口、业务模块和数据存储的职责。
+
+[![BookRelay 系统架构总览，展示 Vue 前端、Axios 与 JWT、馆藏借阅和管理模块，以及 SQLite 业务库与日志库](docs/images/architecture-overview.png)](https://nickhuuu.github.io/book-relay/architecture.html)
 
 <a name="features"></a>
 
@@ -41,33 +49,6 @@ BookRelay 把馆藏检索、借还记录和图书馆管理做在一个 Web 应�
 - **借出和归还有明确的数据状态。** 借出时创建当前借阅并扣减库存。归还时移除当前借阅、写入归还日期、恢复库存并增加累计借阅次数，相关变更经由同一次 EF Core 保存提交。[借还实现](OnlineLibrary/Controller/UserController.cs)
 - **从索书号生成统计。** 服务端按借阅记录聚合月份，并用索书号首字母与中图法分类映射生成分类数据。前端使用 Chart.js 绘制趋势和分类分布。[分类映射](OnlineLibrary/Constant/ZhongTuClassification.cs) · [管理工作台](Client/src/components/Admin/AdminHome.vue)
 - **荐购处理结果可追踪。** 读者提交书名、ISBN 等信息，管理员登记处理意见，读者可在同一条申请上查看处理状态和回复。[读者荐购页](Client/src/components/User/UserRecommend.vue) · [管理端荐购页](Client/src/components/Admin/AdminRecommend.vue)
-
-<a name="screenshots"></a>
-
-## 🖥️ 界面预览
-
-<table>
-  <tr>
-    <th width="50%">馆藏检索</th>
-    <th width="50%">我的借阅</th>
-  </tr>
-  <tr>
-    <td><a href="docs/images/reader-catalog.png"><img width="100%" src="docs/images/reader-catalog.png" alt="读者端馆藏检索，显示书名、作者、出版社、索书号与库存"></a></td>
-    <td><a href="docs/images/current-loans.png"><img width="100%" src="docs/images/current-loans.png" alt="读者端当前借阅记录与归还操作"></a></td>
-  </tr>
-  <tr>
-    <th>管理工作台</th>
-    <th>馆藏维护</th>
-  </tr>
-  <tr>
-    <td><a href="docs/images/admin-dashboard.png"><img width="100%" src="docs/images/admin-dashboard.png" alt="管理员工作台，展示借阅数量、类别分布和月度趋势"></a></td>
-    <td><a href="docs/images/admin-catalog.png"><img width="100%" src="docs/images/admin-catalog.png" alt="管理员端馆藏列表与图书维护操作"></a></td>
-  </tr>
-</table>
-
-### 登录与注册
-
-[![登录与注册界面，带动态背景与主题切换入口](docs/images/login.png)](docs/images/login.png)
 
 <a name="architecture"></a>
 
@@ -119,10 +100,38 @@ Vue 3 和 Vuetify 负责读者端与管理端的界面，Axios 将页面操作�
 ├── Client/                   # Vue 前端
 ├── OnlineLibrary/            # Web API、数据模型、迁移和馆藏导入样例
 ├── docs/
+│   ├── architecture.html    # 交互式系统架构图
 │   ├── images/               # 头图、实机截图和设计图
 │   └── sql/                  # 本地演示数据和管理员角色
 └── OnlineLibrary.sln
 ```
+
+<a name="screenshots"></a>
+
+## 🖥️ 系统演示
+
+<table>
+  <tr>
+    <th width="50%">馆藏检索</th>
+    <th width="50%">我的借阅</th>
+  </tr>
+  <tr>
+    <td><a href="docs/images/reader-catalog.png"><img width="100%" src="docs/images/reader-catalog.png" alt="读者端馆藏检索，显示书名、作者、出版社、索书号与库存"></a></td>
+    <td><a href="docs/images/current-loans.png"><img width="100%" src="docs/images/current-loans.png" alt="读者端当前借阅记录与归还操作"></a></td>
+  </tr>
+  <tr>
+    <th>管理工作台</th>
+    <th>馆藏维护</th>
+  </tr>
+  <tr>
+    <td><a href="docs/images/admin-dashboard.png"><img width="100%" src="docs/images/admin-dashboard.png" alt="管理员工作台，展示借阅数量、类别分布和月度趋势"></a></td>
+    <td><a href="docs/images/admin-catalog.png"><img width="100%" src="docs/images/admin-catalog.png" alt="管理员端馆藏列表与图书维护操作"></a></td>
+  </tr>
+</table>
+
+### 登录与注册
+
+[![登录与注册界面，带动态背景与主题切换入口](docs/images/login.png)](docs/images/login.png)
 
 <a name="quick-start"></a>
 

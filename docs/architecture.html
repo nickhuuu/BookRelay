@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookRelay 项目技术架构图</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4776E6;
+            --secondary-color: #8E54E9;
+            --text-color: #2c3e50;
+            --light-bg: #f8f9fa;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            --hover-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            --border-radius: 10px;
+            --transition-speed: 0.3s;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text-color);
+            margin-bottom: 40px;
+            position: relative;
+            padding-bottom: 20px;
+            font-size: 36px;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: 2px;
+        }
+
+        .header-icons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .framework-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .section {
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            background: var(--light-bg);
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all var(--transition-speed) ease;
+            overflow: hidden;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        }
+
+        .section-label {
+            margin-bottom: 16px;
+            font-weight: bold;
+            font-size: 18px;
+            color: var(--text-color);
+        }
+
+        .row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .box {
+            font: inherit;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            text-align: center;
+            min-width: 120px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: all var(--transition-speed) ease;
+            color: var(--text-color);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        .box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            opacity: 0;
+            z-index: -1;
+            transition: opacity var(--transition-speed) ease;
+        }
+
+        .box:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            color: white;
+        }
+
+        .box:hover::before {
+            opacity: 1;
+        }
+
+        .box:hover .box-icon {
+            color: white;
+        }
+
+        .box-icon {
+            margin-right: 8px;
+            color: var(--secondary-color);
+            transition: color var(--transition-speed) ease;
+        }
+
+        .section-title {
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: var(--text-color);
+            text-align: center;
+            font-size: 22px;
+        }
+
+        .right-label {
+            position: absolute;
+            right: -90px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 80px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 18px;
+            color: var(--text-color);
+        }
+
+        .right-label::before {
+            content: '';
+            display: block;
+            width: 30px;
+            border-top: 3px dashed var(--secondary-color);
+            margin-right: auto;
+            margin-bottom: 8px;
+        }
+
+        .db-icon {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 25px;
+            width: 70%;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            animation: scaleIn 0.3s ease;
+            max-width: 600px;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            transition: color 0.2s ease;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: var(--secondary-color);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .modal-title {
+            margin-top: 0;
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--light-bg);
+            padding-bottom: 10px;
+        }
+
+        .modal-body {
+            line-height: 1.6;
+        }
+
+        .framework-title {
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: bold;
+            animation: shimmer 2s infinite;
+            background-size: 200% 100%;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header-icon {
+            font-size: 32px;
+            color: var(--secondary-color);
+            transition: all var(--transition-speed) ease;
+        }
+
+        .header-icon:hover {
+            transform: translateY(-5px) scale(1.1);
+            color: var(--primary-color);
+        }
+
+        .info-box {
+            background-color: rgba(142, 84, 233, 0.1);
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin: 30px 0;
+            border-radius: 4px;
+        }
+
+        .info-box h3 {
+            margin-top: 0;
+            color: var(--secondary-color);
+        }
+
+        .tech-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 14px;
+            margin: 3px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #777;
+            font-size: 14px;
+        }
+
+        @media screen and (max-width: 768px) {
+            .section-label, .right-label {
+                position: relative;
+                left: 0;
+                right: 0;
+                transform: none;
+                text-align: center;
+                margin-bottom: 15px;
+                width: 100%;
+            }
+            .section-label::after, .right-label::before {
+                display: none;
+            }
+            .container {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 26px;
+            }
+            .box {
+                min-width: 100px;
+                padding: 10px 15px;
+            }
+            .modal-content {
+                width: 90%;
+                margin: 30% auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><span class="framework-title">BookRelay</span> 系统架构</h1>
+        <div class="header-icons">
+            <div class="header-icon"><i class="fas fa-book"></i></div>
+            <div class="header-icon"><i class="fas fa-laptop-code"></i></div>
+            <div class="header-icon"><i class="fas fa-database"></i></div>
+        </div>
+
+        <div class="info-box">
+            <h3>项目概述</h3>
+            <p>从 Vue 客户端到 ASP.NET Core API、馆藏业务与 SQLite 数据存储。点击任意模块可查看它在 BookRelay 中的职责。</p>
+            <div>
+                <span class="tech-badge">ASP.NET Core 8</span>
+                <span class="tech-badge">Vue 3</span>
+                <span class="tech-badge">TypeScript</span>
+                <span class="tech-badge">Vuetify 3</span>
+                <span class="tech-badge">SQLite</span>
+                <span class="tech-badge">EntityFramework</span>
+            </div>
+        </div>
+
+        <div class="framework-chart">
+            <!-- 前端框架 -->
+            <div class="section">
+                <div class="section-label">前端框架</div>
+                <div class="row">
+                    <button type="button" class="box" onclick="showModal('vue')"><i class="fab fa-vuejs box-icon"></i>Vue.js 3</button>
+                    <button type="button" class="box" onclick="showModal('vuetify')"><i class="fas fa-palette box-icon"></i>Vuetify 3</button>
+                    <button type="button" class="box" onclick="showModal('typescript')"><i class="fab fa-js box-icon"></i>TypeScript</button>
+                </div>
+            </div>
+
+            <!-- 对接层 -->
+            <div class="section">
+                <div class="section-label">对接层</div>
+                <div class="row">
+                    <button type="button" class="box" onclick="showModal('axios')"><i class="fas fa-exchange-alt box-icon"></i>Axios</button>
+                    <button type="button" class="box" onclick="showModal('restapi')"><i class="fas fa-server box-icon"></i>RESTful API</button>
+                    <button type="button" class="box" onclick="showModal('jwt')"><i class="fas fa-user-shield box-icon"></i>JWT 认证</button>
+                </div>
+            </div>
+
+            <!-- 业务功能模块 -->
+            <div class="section">
+                <div class="section-label">业务功能模块</div>
+
+                <div class="row">
+
+                    <button type="button" class="box" onclick="showModal('auth')"><i class="fas fa-user-lock box-icon"></i>用户认证</button>
+                    <button type="button" class="box" onclick="showModal('bookmanage')"><i class="fas fa-book-open box-icon"></i>馆藏管理</button>
+                    <button type="button" class="box" onclick="showModal('borrowreturn')"><i class="fas fa-exchange-alt box-icon"></i>借阅归还</button>
+                    <button type="button" class="box" onclick="showModal('stats')"><i class="fas fa-chart-bar box-icon"></i>统计分析</button>
+                </div>
+
+                <div class="row" style="margin-top: 15px;">
+                    <button type="button" class="box" onclick="showModal('profile')"><i class="fas fa-id-card box-icon"></i>个人资料</button>
+                    <button type="button" class="box" onclick="showModal('charts')"><i class="fas fa-chart-pie box-icon"></i>图表统计</button>
+                    <button type="button" class="box" onclick="showModal('yunread')"><i class="fas fa-book-reader box-icon"></i>芸悦读管理</button>
+                    <button type="button" class="box" onclick="showModal('comments')"><i class="fas fa-comments box-icon"></i>评论互动</button>
+                </div>
+
+                <div class="row" style="margin-top: 15px;">
+                    <button type="button" class="box" onclick="showModal('settings')"><i class="fas fa-cogs box-icon"></i>系统设置</button>
+                    <button type="button" class="box" onclick="showModal('categories')"><i class="fas fa-tags box-icon"></i>中图法统计</button>
+                    <button type="button" class="box" onclick="showModal('search')"><i class="fas fa-search box-icon"></i>图书检索</button>
+                    <button type="button" class="box" onclick="showModal('usermanage')"><i class="fas fa-users-cog box-icon"></i>用户管理</button>
+
+                </div>
+
+                <div class="row" style="margin-top: 15px;">
+                    <button type="button" class="box" onclick="showModal('bookstats')"><i class="fas fa-chart-line box-icon"></i>图书统计</button>
+                    <button type="button" class="box" onclick="showModal('logs')"><i class="fas fa-history box-icon"></i>系统日志</button>
+                    <button type="button" class="box" onclick="showModal('reminder')"><i class="fas fa-bell box-icon"></i>逾期状态</button>
+                </div>
+            </div>
+
+            <!-- 数据层 -->
+            <div class="section">
+                <div class="section-label">数据层</div>
+                <div class="row">
+                    <button type="button" class="box" onclick="showModal('booktable')"><i class="fas fa-table box-icon"></i>图书馆藏表</button>
+                    <button type="button" class="box" onclick="showModal('usertable')"><i class="fas fa-users box-icon"></i>用户信息表</button>
+
+                    <button type="button" class="box" onclick="showModal('borrowtable')"><i class="fas fa-clipboard-list box-icon"></i>当前借阅与借阅历史</button>
+                    <button type="button" class="box" onclick="showModal('yunreadtable')"><i class="fas fa-file-alt box-icon"></i>芸悦读表</button>
+                </div>
+                <div class="row" style="margin-top: 15px;">
+                    <button type="button" class="box" onclick="showModal('admintable')"><i class="fas fa-user-tie box-icon"></i>角色与用户角色表</button>
+                    <button type="button" class="box" onclick="showModal('commenttable')"><i class="fas fa-comments box-icon"></i>评论记录表</button>
+
+                    <button type="button" class="box" onclick="showModal('settingstable')"><i class="fas fa-sliders-h box-icon"></i>系统设置表</button>
+                    <button type="button" class="box" onclick="showModal('logtable')"><i class="fas fa-clipboard-list box-icon"></i>日志记录表</button>
+                </div>
+            </div>
+
+            <!-- 数据库 -->
+            <div class="section">
+                <div class="section-label">数据库</div>
+                <div class="section-title" onclick="showModal('database')">
+                    <div class="db-icon"><i class="fas fa-database"></i></div>
+                    SQLite 业务库与日志库
+                </div>
+            </div>
+
+            <!-- 运行环境 -->
+            <div class="section">
+                <div class="section-label">运行环境</div>
+                <div class="row">
+                    <button type="button" class="box" onclick="showModal('os')"><i class="fas fa-desktop box-icon"></i>Windows/Linux</button>
+                    <button type="button" class="box" onclick="showModal('aspnet')"><i class="fab fa-microsoft box-icon"></i>ASP.NET Core 8</button>
+                    <button type="button" class="box" onclick="showModal('nodejs')"><i class="fab fa-node-js box-icon"></i>Node.js</button>
+                    <button type="button" class="box" onclick="showModal('nginx')"><i class="fas fa-server box-icon"></i>Nginx（可选）</button>
+                </div>
+
+                <div class="row" style="margin-top: 15px;">
+                    <button type="button" class="box" onclick="showModal('vite')"><i class="fas fa-bolt box-icon"></i>Vite</button>
+                    <button type="button" class="box" onclick="showModal('ef')"><i class="fas fa-database box-icon"></i>EntityFramework</button>
+                    <button type="button" class="box" onclick="showModal('serilog')"><i class="fas fa-file-alt box-icon"></i>Serilog</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            BookRelay · ASP.NET Core 8 × Vue 3
+        </div>
+    </div>
+
+    <!-- 模态框 -->
+    <div id="infoModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modalTitle" class="modal-title">技术信息</h2>
+            <div id="modalBody" class="modal-body">
+                内容将通过 JavaScript 动态加载
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 模态框功能
+        const modal = document.getElementById("infoModal");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalBody = document.getElementById("modalBody");
+        const closeBtn = document.getElementsByClassName("close")[0];
+
+        // 关闭模态框
+        closeBtn.onclick = function() {
+            modal.style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        // 技术信息
+        const techInfo = {
+            vue: {
+                title: "Vue.js 3",
+                content: `
+                    <p>Vue.js 3 是一个渐进式的 JavaScript 框架，用于构建用户界面。它专注于视图层，易于集成到其他项目或库中。</p>
+                    <p>在本项目中，Vue.js 与 Composition API 搭配使用，实现了模块化的代码结构和更好的代码复用性。</p>
+                    <p>主要特点：</p>
+                    <ul>
+                        <li>响应式数据绑定</li>
+                        <li>组件化开发模式</li>
+                        <li>虚拟 DOM 渲染</li>
+                        <li>Composition API 支持</li>
+                    </ul>
+                `
+            },
+            vuetify: {
+                title: "Vuetify 3",
+                content: `
+                    <p>Vuetify 是一个基于 Vue.js 的 UI 组件库，遵循 Material Design 设计规范，提供了丰富的预设组件。</p>
+                    <p>在本项目中，Vuetify 用于构建具有响应式布局的美观界面，支持亮色和暗色主题切换。</p>
+                    <p>主要组件：</p>
+                    <ul>
+                        <li>数据表格 (v-data-table)</li>
+                        <li>导航抽屉 (v-navigation-drawer)</li>
+                        <li>应用栏 (v-app-bar)</li>
+                        <li>对话框 (v-dialog)</li>
+                        <li>表单控件 (v-text-field, v-select 等)</li>
+                    </ul>
+                `
+            },
+            // 更多技术信息...
+            database: {
+                title: "SQLite 数据库",
+                content: `
+                    <p>SQLite 是一个轻量级的嵌入式数据库，不需要单独的服务器进程，适合中小型应用程序。</p>
+                    <p>在本项目中，使用了两个 SQLite 数据库：</p>
+                    <ul>
+                        <li>主数据库：存储应用的业务数据</li>
+                        <li>日志数据库：通过 Serilog 记录系统日志</li>
+                    </ul>
+                    <p>使用 EntityFramework Core 进行数据库访问，通过 Code First 方式定义数据模型和关系。</p>
+                `
+            },
+            aspnet: {
+                title: "ASP.NET Core 8",
+                content: `
+                    <p>ASP.NET Core 是微软的跨平台、高性能框架，用于构建现代化的云端和互联网连接应用程序。</p>
+                    <p>本项目使用 ASP.NET Core 8.0 版本，实现了：</p>
+                    <ul>
+                        <li>RESTful API 接口</li>
+                        <li>JWT 认证与授权</li>
+                        <li>依赖注入</li>
+                        <li>DbContext 集成</li>
+                        <li>API 控制器</li>
+                        <li>数据验证</li>
+                    </ul>
+                    <p>API 设计遵循 RESTful 原则，使用 DTO (数据传输对象) 进行数据交换。</p>
+                `
+            },
+            typescript: { title: "TypeScript", content: "<p>提供 Vue 组件、表格和前端工具的类型定义，发布前由 vue-tsc 检查。</p>" },
+            axios: { title: "Axios", content: "<p>统一 API 基础地址和请求超时，通过拦截器给请求附加登录令牌。</p>" },
+            restapi: { title: "RESTful API", content: "<p>控制器提供馆藏、借阅、评论、荐购和管理接口。分页接口返回数据、页码和总条数。</p>" },
+            jwt: { title: "JWT 认证", content: "<p>登录签发包含用户标识与角色的访问令牌，控制器以角色检查管理权限。</p>" },
+            auth: { title: "用户认证", content: "<p>ASP.NET Core Identity 处理注册、登录和身份管理，区分读者、馆藏维护与管理员角色。</p>" },
+            bookmanage: { title: "馆藏管理", content: "<p>管理端维护书目信息、索书号和馆藏库存。</p>" },
+            borrowreturn: { title: "借阅归还", content: "<p>借出时检查库存、册数上限、逾期和重复借阅。归还时更新库存，并把借阅转入历史记录。</p>" },
+            stats: { title: "统计分析", content: "<p>API 汇总个人与全馆借阅，按月份和图书分类提供统计数据。</p>" },
+            profile: { title: "个人资料", content: "<p>账号页面展示并维护个人信息和头像。</p>" },
+            charts: { title: "图表统计", content: "<p>Chart.js 将借阅趋势和分类分布绘制成图表。</p>" },
+            yunread: { title: "芸悦读管理", content: "<p>读者可提交荐购并查询进展。管理员处理申请并填写意见。</p>" },
+            comments: { title: "评论互动", content: "<p>读者可在单本图书下发表评论，回复通过评论标识关联。</p>" },
+            settings: { title: "系统设置", content: "<p>管理员可设定最大借阅册数和借阅期限。</p>" },
+            categories: { title: "中图法统计", content: "<p>后端读取索书号首字母，并用中图法映射汇总借阅分类。</p>" },
+            search: { title: "图书检索", content: "<p>按书名、作者和出版社筛选馆藏，支持排序和分页。</p>" },
+            usermanage: { title: "用户管理", content: "<p>管理员在管理端查询和维护读者账号。</p>" },
+            bookstats: { title: "图书统计", content: "<p>统计接口读取流通记录和馆藏信息，供管理工作台显示。</p>" },
+            logs: { title: "系统日志", content: "<p>Serilog 将应用日志写入独立 SQLite 库，管理员可筛选并查看日志。</p>" },
+            reminder: { title: "逾期状态", content: "<p>当前借阅页面展示借阅和到期信息，API 在新借阅请求中检查逾期记录。</p>" },
+            booktable: { title: "Books", content: "<p>保存书名、作者、出版社、索书号、库存和累计借阅次数。</p>" },
+            usertable: { title: "AspNetUsers", content: "<p>ASP.NET Core Identity 保存用户账号，业务记录通过用户标识关联读者。</p>" },
+            borrowtable: { title: "CurrentBorrows 与 BorrowHistories", content: "<p>当前借阅与已归还记录分别建表，并通过用户和图书标识建立关联。</p>" },
+            yunreadtable: { title: "Recommends", content: "<p>保存书目荐购、申请人、处理状态和管理员意见。</p>" },
+            admintable: { title: "AspNetRoles 与 AspNetUserRoles", content: "<p>角色表定义权限类别，关联表记录账号拥有的角色。</p>" },
+            commenttable: { title: "BookComments", content: "<p>按图书保存评语、作者和被回复的评论。</p>" },
+            settingstable: { title: "Settings", content: "<p>保存借阅上限与借阅期限，借还接口读取业务规则。</p>" },
+            logtable: { title: "LogEvents", content: "<p>保存日志时间、级别、消息和结构化属性。</p>" },
+            os: { title: "Windows / Linux", content: "<p>.NET 和 Node.js 支持跨平台开发，配置与启动步骤见仓库 README。</p>" },
+            nodejs: { title: "Node.js", content: "<p>运行前端依赖工具和 Vite 开发、构建流程。</p>" },
+            nginx: { title: "Nginx（可选）", content: "<p>部署时可作为前端静态文件服务和 API 反向代理。本地开发使用 Vite 和 ASP.NET Core 自身的开发服务器。</p>" },
+            vite: { title: "Vite", content: "<p>负责 Vue 前端的开发服务器、热更新和静态资源构建。</p>" },
+            ef: { title: "Entity Framework Core", content: "<p>用代码定义业务实体与关联，并通过迁移维护 SQLite 结构。</p>" },
+            serilog: { title: "Serilog", content: "<p>收集 ASP.NET Core 与控制器的结构化应用日志。</p>" }
+        };
+
+        // 显示模态框
+        function showModal(key) {
+            if (techInfo[key]) {
+                modalTitle.innerText = techInfo[key].title;
+                modalBody.innerHTML = techInfo[key].content;
+            } else {
+                modalTitle.innerText = "信息";
+                modalBody.innerHTML = "<p></p>";
+            }
+            modal.style.display = "block";
+        }
+    </script>
+</body>
+</html>
